@@ -88,8 +88,8 @@ def main():
         display_console_report(results)
         logger.info("Console report displayed")
 
-        logger.info("Generating text reports")
         generate_text_report(results)
+        logger.info("Text reports generated")
 
         generate_json_report(results)
         logger.info("JSON report created")
