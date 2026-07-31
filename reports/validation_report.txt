@@ -1,0 +1,23 @@
+DATA QUALITY VALIDATION REPORT
+============================================================
+
+Rule: Missing Values
+Status: FAIL
+Affected Rows: 5
+Details: 5 missing values detected.
+
+Rule: Duplicate Rows
+Status: FAIL
+Affected Rows: 1
+Details: 1 duplicate rows detected.
+
+Rule: Email Validation
+Status: FAIL
+Affected Rows: 2
+Details: 2 invalid email(s).
+
+Rule: Negative Values
+Status: FAIL
+Affected Rows: 1
+Details: 1 negative values detected.
+

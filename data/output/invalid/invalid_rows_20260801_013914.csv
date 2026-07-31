@@ -1,0 +1,4 @@
+OrderID,Customer,Email,Sales
+,,,
+1002.0,Bob,bob@email.com,620.0
+1004.0,David,,450.0

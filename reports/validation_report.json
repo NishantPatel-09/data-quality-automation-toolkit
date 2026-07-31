@@ -1,0 +1,26 @@
+[
+    {
+        "rule": "Missing Values",
+        "status": "FAIL",
+        "affected_rows": 5,
+        "details": "5 missing values detected."
+    },
+    {
+        "rule": "Duplicate Rows",
+        "status": "FAIL",
+        "affected_rows": 1,
+        "details": "1 duplicate rows detected."
+    },
+    {
+        "rule": "Email Validation",
+        "status": "FAIL",
+        "affected_rows": 2,
+        "details": "2 invalid email(s)."
+    },
+    {
+        "rule": "Negative Values",
+        "status": "FAIL",
+        "affected_rows": 1,
+        "details": "1 negative values detected."
+    }
+]

@@ -8,9 +8,9 @@ class ValidationResult:
     affected_rows: int
     details: str
 
-'''
+"""
 Missing Values Validation Rule
-'''
+"""
 
 import pandas as pd
 
@@ -34,9 +34,9 @@ def check_missing_values(df: pd.DataFrame) -> ValidationResult:
     )
 
 
-'''
+"""
 Duplicate Rows Validation Rule
-'''
+"""
 
 def check_duplicate_rows(df: pd.DataFrame) -> ValidationResult:
 
@@ -59,9 +59,9 @@ def check_duplicate_rows(df: pd.DataFrame) -> ValidationResult:
     )
 
 
-'''
+"""
 Email Validation Rule
-'''
+"""
 
 import re
 
@@ -75,7 +75,7 @@ def check_email_format(
     column: str = "Email"
 ) -> ValidationResult:
 
-    if column not in df.columns:
+    if column.strip() not in df.columns:
 
         return ValidationResult(
             rule="Email Validation",
@@ -103,15 +103,16 @@ def check_email_format(
     )
 
 
-'''
-Negative Values Validation Rule'''
+"""
+Negative Values Validation Rule
+"""
 
 def check_negative_values(
     df: pd.DataFrame,
     column: str = "Sales"
 ) -> ValidationResult:
 
-    if column not in df.columns:
+    if column.strip() not in df.columns:
 
         return ValidationResult(
             rule="Negative Values",
@@ -139,8 +140,9 @@ def check_negative_values(
     )
 
 
-'''
-Run All Validations'''
+"""
+Run All Validations
+"""
 
 def run_validations(df: pd.DataFrame):
 
@@ -162,3 +164,18 @@ def run_validations(df: pd.DataFrame):
         results.append(rule(df))
 
     return results
+
+
+"""
+Clean Dataset
+"""
+
+def clean_dataset(df):
+
+    cleaned = df.copy()
+
+    cleaned = cleaned.drop_duplicates()
+
+    cleaned = cleaned.dropna()
+
+    return cleaned

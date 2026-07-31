@@ -2,9 +2,11 @@
 Application entry point.
 """
 
+from exporter import export_clean_dataset, export_invalid_rows, generate_output_filename, get_invalid_rows
+
 from reader import load_dataset
 from logger import logger
-from validator import run_validations
+from validator import clean_dataset, run_validations
 from reporter import ( 
     display_console_report, 
     generate_text_report, 
@@ -34,38 +36,52 @@ def main():
 
         print(dataframe.head())
 
-    except Exception as error:
-        print(f"Application Error: {error}")
+
+        """
+        Run Validations
+        """
+
+        results = run_validations(dataframe)
+
+        # for result in results:
+        #     print(
+        #         # Align the rule name to the left with a width of 20 characters and similarly for other columns.
+        #         f"{result.rule:<20} | {result.status:<8} | {result.affected_rows:<5} | {result.details}"
+        #     )
 
 
-    """
-    Run Validations
-    """
+        """
+        Report Generation
+        """
+        display_console_report(results)
+        logger.info("Console report displayed")
 
-    results = run_validations(dataframe)
+        logger.info("Generating text reports")
+        generate_text_report(results)
 
-    for result in results:
-        print(
-            # Align the rule name to the left with a width of 20 characters and similarly for other columns.
-            f"{result.rule:<20} | {result.status:<8} | {result.affected_rows:<5} | {result.details}"
+        generate_json_report(results)
+        logger.info("JSON report created")
+
+
+
+
+        clean_dataframe = clean_dataset(dataframe)
+
+        export_clean_dataset( clean_dataframe,
+        generate_output_filename("clean_sales"),
         )
 
+        invalid_rows = get_invalid_rows(dataframe)
 
-    """
-    Report Generation
-    """
-    display_console_report(results)
-    logger.info("Console repoert displayed")
+        export_invalid_rows(invalid_rows)
 
-    logger.info("Generating text reports")
-    generate_text_report(results)
 
-    generate_json_report(results)
-    logger.info("JSON report created")
+    except Exception as error:
+        print(f"Application Error: {error}")    
+
 
 
     logger.info("Application finished")
-
 
 if __name__ == "__main__":
     main()

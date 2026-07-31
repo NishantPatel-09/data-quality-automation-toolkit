@@ -1,8 +1,8 @@
-| OrderID | Customer | Email               | Sales |
-| ------- | -------- | --------------------| ----- |
-| 1001    | Alice    | alice@email.com     |   550 |
-| 1002    | Bob      | bob@email.com       |   620 |
-| 1002    | Bob      | bob@email.com       |   620 |
-| 1003    | Charlie  | charlie@email.com   |   780 |
-| 1004    | David    |     |   450 |
-| 1005    | Eva      | eva@email.com       |   -50 |
+OrderID,Customer,Email,Sales
+,,,
+1001,Alice,alice@email.com,550
+1002,Bob,bob@email.com,620
+1002,Bob,bob@email.com,620
+1003,Charlie,charlie@email.com,780
+1004,David,,450
+1005,Eva,eva@email.com,-50
