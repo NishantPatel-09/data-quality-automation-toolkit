@@ -13,6 +13,34 @@ from reporter import (
     generate_json_report 
 )
 
+"""
+Argparse for command-line arguments.
+"""
+
+import argparse
+
+
+def parse_arguments():
+
+    parser = argparse.ArgumentParser(
+        description="Data Quality Automation Toolkit"
+    )
+
+    parser.add_argument(
+        "--input",
+        required=True,
+        help="Path to input CSV file"
+    )
+
+    parser.add_argument(
+        "--verbose",
+        action="store_true",
+        help="Enable detailed logging"
+    )
+
+    return parser.parse_args()
+
+
 def main():
     """
     Start the application.
@@ -30,9 +58,13 @@ def main():
     """
 
     try:
-        dataframe = load_dataset(
-            "data/sample/sales.csv"
-        )
+        # dataframe = load_dataset(
+        #     "data/sample/sales.csv"
+        # )
+
+        args = parse_arguments()
+
+        dataframe = load_dataset(args.input)
 
         print(dataframe.head())
 
