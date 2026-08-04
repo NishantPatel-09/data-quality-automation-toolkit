@@ -1,6 +1,18 @@
-class InvalidFileTypeError(Exception):
-    """Raised when file type is unsupported."""
+class DataQualityToolkitError(Exception):
+    """Base exception for the application."""
 
 
-class ValidationError(Exception):
-    """Raised when validation fails."""
+class InvalidFileTypeError(DataQualityToolkitError):
+    """Raised when an unsupported file type is provided."""
+
+
+class DatasetReadError(DataQualityToolkitError):
+    """Raised when a dataset cannot be read."""
+
+
+class ValidationError(DataQualityToolkitError):
+    """Raised when validation cannot be completed."""
+
+
+class ExportError(DataQualityToolkitError):
+    """Raised when exporting data fails."""

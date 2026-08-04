@@ -179,6 +179,9 @@ __marimo__/
 # Logs
 logs/
 
+# Reports
+reports/
+
 # Generated output
 data/output/
 

@@ -85,5 +85,7 @@ def export_invalid_rows(df):
     df.to_csv(path, index=False)
 
     logger.info(
-        "Invalid rows exported."
+        "Invalid rows exported: %s", path,
     )
+
+    return path
