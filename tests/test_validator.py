@@ -59,9 +59,28 @@ def test_negative_values_fail(invalid_dataframe):
 
 
 def test_run_validations_returns_all_rules(sample_dataframe):
-    results = run_validations(sample_dataframe)
+    results, invalid_mask = run_validations(
+        sample_dataframe
+    )
 
-    assert len(results) >= 4
+    assert len(results) == 4
+    assert len(invalid_mask) == len(
+        sample_dataframe
+    )
+    assert invalid_mask.dtype == bool
+
+
+def test_run_validations_identifies_invalid_rows(invalid_dataframe,):
+    results, invalid_mask = run_validations(
+        invalid_dataframe
+    )
+
+    assert len(results) == 4
+    assert invalid_mask.tolist() == [
+        False,
+        True,
+        True,
+    ]
 
 
 def test_clean_dataset_removes_bad_records(invalid_dataframe):

@@ -1,26 +1,40 @@
 """
-Application entry point.
-"""
-
-from exporter import export_clean_dataset, export_invalid_rows, generate_output_filename, get_invalid_rows
-
-from reader import load_dataset
-from logger import logger
-from validator import clean_dataset, run_validations
-from reporter import ( 
-    display_console_report, 
-    generate_text_report, 
-    generate_json_report 
-)
-
-"""
-Argparse for command-line arguments.
+Application entry point for the Data Quality Automation Toolkit.
 """
 
 import argparse
 
+from exceptions import (
+    DatasetReadError,
+    InvalidFileTypeError,
+    InvalidSchemaError,
+)
+
+from exporter import (
+    export_clean_dataset,
+    export_invalid_rows,
+    generate_output_filename,
+)
+
+from logger import logger
+from reader import load_dataset
+
+from reporter import (
+    display_console_report,
+    generate_json_report,
+    generate_text_report,
+)
+
+from validator import (
+    clean_dataset,
+    run_validations,
+)
+
 
 def parse_arguments():
+    """
+    Parse command-line arguments.
+    """
 
     parser = argparse.ArgumentParser(
         description="Data Quality Automation Toolkit"
@@ -29,13 +43,13 @@ def parse_arguments():
     parser.add_argument(
         "--input",
         required=True,
-        help="Path to input CSV file"
+        help="Path to input CSV file",
     )
 
     parser.add_argument(
         "--verbose",
         action="store_true",
-        help="Enable detailed logging"
+        help="Enable detailed logging",
     )
 
     return parser.parse_args()
@@ -46,74 +60,234 @@ def main():
     Start the application.
     """
 
-    logger.info("Application started")
+    logger.info(
+        "Application started"
+    )
 
     print("=" * 50)
-    print("Data Quality Automation Toolkit")
+    print(
+        "Data Quality Automation Toolkit"
+    )
     print("=" * 50)
-
-
-    """
-    Load the dataset.
-    """
 
     try:
-        # dataframe = load_dataset(
-        #     "data/sample/sales.csv"
-        # )
+
+        # --------------------------------------------------
+        # Load Dataset
+        # --------------------------------------------------
 
         args = parse_arguments()
 
-        dataframe = load_dataset(args.input)
-
-        print(dataframe.head())
-
-
-        """
-        Run Validations
-        """
-
-        results = run_validations(dataframe)
-
-        # for result in results:
-        #     print(
-        #         # Align the rule name to the left with a width of 20 characters and similarly for other columns.
-        #         f"{result.rule:<20} | {result.status:<8} | {result.affected_rows:<5} | {result.details}"
-        #     )
-
-
-        """
-        Report Generation
-        """
-        display_console_report(results)
-        logger.info("Console report displayed")
-
-        generate_text_report(results)
-        logger.info("Text reports generated")
-
-        generate_json_report(results)
-        logger.info("JSON report created")
-
-
-
-
-        clean_dataframe = clean_dataset(dataframe)
-
-        export_clean_dataset( clean_dataframe,
-        generate_output_filename("clean_sales"),
+        dataframe = load_dataset(
+            args.input
         )
 
-        invalid_rows = get_invalid_rows(dataframe)
+        print(
+            f"\nLoaded dataset: {args.input}"
+        )
 
-        export_invalid_rows(invalid_rows)
+        print(
+            f"Rows: {len(dataframe)}"
+        )
 
+        print(
+            f"Columns: {len(dataframe.columns)}"
+        )
+
+        # --------------------------------------------------
+        # Run Validations
+        # --------------------------------------------------
+
+        results, invalid_mask = (
+            run_validations(dataframe)
+        )
+
+        # --------------------------------------------------
+        # Generate Reports
+        # --------------------------------------------------
+
+        display_console_report(
+            results
+        )
+
+        logger.info(
+            "Console report displayed"
+        )
+
+        generate_text_report(
+            results
+        )
+
+        logger.info(
+            "Text report generated"
+        )
+
+        generate_json_report(
+            results
+        )
+
+        logger.info(
+            "JSON report created"
+        )
+
+        # --------------------------------------------------
+        # Prepare Clean Dataset
+        # --------------------------------------------------
+
+        clean_dataframe = clean_dataset(
+            dataframe,
+            invalid_mask,
+        )
+
+        logger.info(
+            "Clean dataset prepared: %d rows",
+            len(clean_dataframe),
+        )
+
+        # --------------------------------------------------
+        # Determine Source Delimiter
+        # --------------------------------------------------
+
+        source_delimiter = dataframe.attrs.get(
+            "source_delimiter",
+            ",",
+        )
+
+        logger.info(
+            "Using source delimiter '%s' for exports",
+            source_delimiter,
+        )
+
+        # --------------------------------------------------
+        # Export Clean Dataset
+        # --------------------------------------------------
+
+        clean_filename = (
+            generate_output_filename(
+                "clean_sales"
+            )
+        )
+
+        clean_output = (
+            export_clean_dataset(
+                dataframe,
+                invalid_mask,
+                clean_filename,
+                delimiter=source_delimiter,
+            )
+        )
+
+        # --------------------------------------------------
+        # Export Invalid Rows
+        # --------------------------------------------------
+
+        invalid_filename = (
+            generate_output_filename(
+                "invalid_sales"
+            )
+        )
+
+        invalid_output = (
+            export_invalid_rows(
+                dataframe,
+                invalid_mask,
+                invalid_filename,
+                delimiter=source_delimiter,
+            )
+        )
+
+        # --------------------------------------------------
+        # Final Summary
+        # --------------------------------------------------
+
+        invalid_row_count = int(
+            invalid_mask.sum()
+        )
+
+        clean_row_count = (
+            len(dataframe)
+            - invalid_row_count
+        )
+
+        print(
+            "\n" + "=" * 50
+        )
+
+        print(
+            "Processing Summary"
+        )
+
+        print(
+            "=" * 50
+        )
+
+        print(
+            f"Total rows      : "
+            f"{len(dataframe)}"
+        )
+
+        print(
+            f"Clean rows      : "
+            f"{clean_row_count}"
+        )
+
+        print(
+            f"Invalid rows    : "
+            f"{invalid_row_count}"
+        )
+
+        print(
+            f"Clean dataset   : "
+            f"{clean_output}"
+        )
+
+        print(
+            f"Invalid dataset : "
+            f"{invalid_output}"
+        )
+
+    # --------------------------------------------------
+    # Expected business exceptions
+    # --------------------------------------------------
+
+    except (
+        InvalidSchemaError,
+        InvalidFileTypeError,
+        DatasetReadError,
+    ) as error:
+
+        # These are expected input/application conditions,
+        # so they should not be logged as unexpected errors
+        # or with a traceback.
+        logger.warning(
+            "Application error: %s",
+            error,
+        )
+
+        print(
+            f"\nApplication Error: {error}"
+        )
+
+    # --------------------------------------------------
+    # Unexpected exceptions
+    # --------------------------------------------------
 
     except Exception as error:
-        print(f"Application Error: {error}")    
 
+        logger.exception(
+            "Unexpected application error."
+        )
 
+        print(
+            f"\nApplication Error: {error}"
+        )
 
-    logger.info("Application finished")
+    finally:
+
+        logger.info(
+            "Application finished"
+        )
+
 
 if __name__ == "__main__":
     main()

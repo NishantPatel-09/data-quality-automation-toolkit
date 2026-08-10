@@ -16,3 +16,12 @@ class ValidationError(DataQualityToolkitError):
 
 class ExportError(DataQualityToolkitError):
     """Raised when exporting data fails."""
+
+
+class InvalidSchemaError(DataQualityToolkitError):
+    """
+    Raised when the input dataset does not contain
+    the required columns.
+    """
+
+    pass

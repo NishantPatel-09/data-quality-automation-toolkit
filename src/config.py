@@ -20,3 +20,22 @@ SUPPORTED_FILE_TYPES = [".csv"]
 
 # Default encoding
 DEFAULT_ENCODING = "utf-8"
+
+
+# ==========================================
+# CSV Reader Configuration
+# ==========================================
+
+REQUIRED_COLUMNS = [
+    "OrderID",
+    "Customer",
+    "Email",
+    "Sales",
+]
+
+SUPPORTED_DELIMITERS = [
+    ",",
+    ";",
+    "|",
+    "\t",
+]

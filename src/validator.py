@@ -1,181 +1,379 @@
 from dataclasses import dataclass
+from typing import List, Optional, Tuple
+
+import pandas as pd
+import re
 
 
 @dataclass
 class ValidationResult:
+    """
+    Store the result of a single validation rule.
+    """
+
     rule: str
     status: str
     affected_rows: int
     details: str
 
-"""
-Missing Values Validation Rule
-"""
 
-import pandas as pd
-
-
-def check_missing_values(df: pd.DataFrame) -> ValidationResult:
-    missing = int(df.isna().sum().sum())
-
-    if missing == 0:
-        return ValidationResult(
-            rule="Missing Values",
-            status="PASS",
-            affected_rows=0,
-            details="No missing values found."
-        )
-
-    return ValidationResult(
-        rule="Missing Values",
-        status="FAIL",
-        affected_rows=missing,
-        details=f"{missing} missing values detected."
-    )
+# --------------------------------------------------
+# Internal validation mask helpers
+# --------------------------------------------------
 
 
-"""
-Duplicate Rows Validation Rule
-"""
+def _get_missing_values_mask(df: pd.DataFrame) -> pd.Series:
+    """
+    Return a Boolean mask identifying rows that contain
+    at least one missing value.
+    """
 
-def check_duplicate_rows(df: pd.DataFrame) -> ValidationResult:
-
-    duplicates = int(df.duplicated().sum())
-
-    if duplicates == 0:
-
-        return ValidationResult(
-            rule="Duplicate Rows",
-            status="PASS",
-            affected_rows=0,
-            details="No duplicate rows found."
-        )
-
-    return ValidationResult(
-        rule="Duplicate Rows",
-        status="FAIL",
-        affected_rows=duplicates,
-        details=f"{duplicates} duplicate rows detected."
-    )
+    return df.isnull().any(axis=1)
 
 
-"""
-Email Validation Rule
-"""
+def _get_duplicate_rows_mask(df: pd.DataFrame) -> pd.Series:
+    """
+    Return a Boolean mask identifying duplicate rows.
 
-import re
+    The first occurrence is considered valid, while subsequent
+    duplicate occurrences are marked as invalid.
+    """
+
+    return df.duplicated()
+
 
 EMAIL_PATTERN = re.compile(
     r"^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$"
 )
 
 
-def check_email_format(
+def _get_invalid_email_mask(
     df: pd.DataFrame,
-    column: str = "Email"
-) -> ValidationResult:
+    column: str = "Email",
+) -> pd.Series:
+    """
+    Return a Boolean mask identifying rows with invalid email
+    addresses.
 
-    if column.strip() not in df.columns:
+    If the requested column does not exist, return a mask
+    containing False for every row so that the validation does
+    not independently classify the dataset as invalid.
+    """
 
-        return ValidationResult(
-            rule="Email Validation",
-            status="PASS",
-            affected_rows=0,
-            details="Email column not found."
+    column = column.strip()
+
+    if column not in df.columns:
+        return pd.Series(
+            False,
+            index=df.index,
+            dtype=bool,
         )
 
-    invalid = (~df[column].fillna("").str.match(EMAIL_PATTERN)).sum()
+    return ~(
+        df[column]
+        .fillna("")
+        .astype(str)
+        .str.match(EMAIL_PATTERN)
+    )
 
-    if invalid == 0:
 
+def _get_negative_value_mask(
+    df: pd.DataFrame,
+    column: str = "Sales",
+) -> pd.Series:
+    """
+    Return a Boolean mask identifying rows where the specified
+    numeric column contains a negative value.
+
+    Non-numeric values are treated as NaN and are therefore not
+    classified as negative by this rule. Missing-value validation
+    handles missing values separately.
+    """
+
+    column = column.strip()
+
+    if column not in df.columns:
+        return pd.Series(
+            False,
+            index=df.index,
+            dtype=bool,
+        )
+
+    numeric_values = pd.to_numeric(
+        df[column],
+        errors="coerce",
+    )
+
+    return numeric_values.lt(0)
+
+
+def _build_invalid_mask(df: pd.DataFrame) -> pd.Series:
+    """
+    Combine all row-level validation masks into a single mask.
+
+    True  = row failed at least one validation rule.
+    False = row did not fail any validation rule.
+    """
+
+    missing_mask = _get_missing_values_mask(df)
+
+    duplicate_mask = _get_duplicate_rows_mask(df)
+
+    invalid_email_mask = _get_invalid_email_mask(df)
+
+    negative_value_mask = _get_negative_value_mask(df)
+
+    return (
+        missing_mask
+        | duplicate_mask
+        | invalid_email_mask
+        | negative_value_mask
+    )
+
+
+# --------------------------------------------------
+# Missing Values Validation Rule
+# --------------------------------------------------
+
+
+def check_missing_values(
+    df: pd.DataFrame,
+) -> ValidationResult:
+    """
+    Check the dataset for missing values.
+    """
+
+    missing_mask = _get_missing_values_mask(df)
+
+    missing_count = int(
+        df.isnull().sum().sum()
+    )
+
+    affected_rows = int(
+        missing_mask.sum()
+    )
+
+    if missing_count == 0:
+        return ValidationResult(
+            rule="Missing Values",
+            status="PASS",
+            affected_rows=0,
+            details="No missing values found.",
+        )
+
+    return ValidationResult(
+        rule="Missing Values",
+        status="FAIL",
+        affected_rows=affected_rows,
+        details=(
+            f"{affected_rows} rows contain "
+            f"{missing_count} missing values."
+        ),
+    )
+
+
+# --------------------------------------------------
+# Duplicate Rows Validation Rule
+# --------------------------------------------------
+
+
+def check_duplicate_rows(
+    df: pd.DataFrame,
+) -> ValidationResult:
+    """
+    Check the dataset for duplicate rows.
+    """
+
+    duplicate_mask = _get_duplicate_rows_mask(df)
+
+    affected_rows = int(
+        duplicate_mask.sum()
+    )
+
+    if affected_rows == 0:
+        return ValidationResult(
+            rule="Duplicate Rows",
+            status="PASS",
+            affected_rows=0,
+            details="No duplicate rows found.",
+        )
+
+    return ValidationResult(
+        rule="Duplicate Rows",
+        status="FAIL",
+        affected_rows=affected_rows,
+        details=(
+            f"{affected_rows} duplicate rows detected."
+        ),
+    )
+
+
+# --------------------------------------------------
+# Email Validation Rule
+# --------------------------------------------------
+
+
+def check_email_format(
+    df: pd.DataFrame,
+    column: str = "Email",
+) -> ValidationResult:
+    """
+    Validate email addresses in the specified column.
+
+    If the column does not exist, the rule is skipped.
+    """
+
+    column = column.strip()
+
+    if column not in df.columns:
         return ValidationResult(
             rule="Email Validation",
             status="PASS",
             affected_rows=0,
-            details="All email addresses are valid."
+            details="Email column not found.",
+        )
+
+    invalid_email_mask = _get_invalid_email_mask(
+        df,
+        column,
+    )
+
+    affected_rows = int(
+        invalid_email_mask.sum()
+    )
+
+    if affected_rows == 0:
+        return ValidationResult(
+            rule="Email Validation",
+            status="PASS",
+            affected_rows=0,
+            details="All email addresses are valid.",
         )
 
     return ValidationResult(
         rule="Email Validation",
         status="FAIL",
-        affected_rows=int(invalid),
-        details=f"{invalid} invalid email(s)."
+        affected_rows=affected_rows,
+        details=(
+            f"{affected_rows} rows contain "
+            f"invalid email addresses."
+        ),
     )
 
 
-"""
-Negative Values Validation Rule
-"""
+# --------------------------------------------------
+# Negative Values Validation Rule
+# --------------------------------------------------
+
 
 def check_negative_values(
     df: pd.DataFrame,
-    column: str = "Sales"
+    column: str = "Sales",
 ) -> ValidationResult:
+    """
+    Check the specified numeric column for negative values.
 
-    if column.strip() not in df.columns:
+    The column parameter is now actively used rather than
+    checking every numeric column in the dataset.
+    """
 
+    column = column.strip()
+
+    if column not in df.columns:
         return ValidationResult(
             rule="Negative Values",
             status="PASS",
             affected_rows=0,
-            details="Sales column not found."
+            details=(
+                f"{column} column not found."
+            ),
         )
 
-    negatives = (df[column] < 0).sum()
+    negative_value_mask = _get_negative_value_mask(
+        df,
+        column,
+    )
 
-    if negatives == 0:
+    affected_rows = int(
+        negative_value_mask.sum()
+    )
 
+    if affected_rows == 0:
         return ValidationResult(
             rule="Negative Values",
             status="PASS",
             affected_rows=0,
-            details="No negative values."
+            details="No negative values.",
         )
 
     return ValidationResult(
         rule="Negative Values",
         status="FAIL",
-        affected_rows=int(negatives),
-        details=f"{negatives} negative values detected."
+        affected_rows=affected_rows,
+        details=(
+            f"{affected_rows} rows contain negative value."
+        ),
     )
 
 
-"""
-Run All Validations
-"""
+# --------------------------------------------------
+# Run All Validations
+# --------------------------------------------------
 
-def run_validations(df: pd.DataFrame):
+
+def run_validations(
+    df: pd.DataFrame,
+) -> Tuple[List[ValidationResult], pd.Series]:
+    """
+    Run all validation rules and return both validation
+    results and a combined invalid-row mask.
+
+    Returns:
+        Tuple containing:
+
+        1. List of ValidationResult objects.
+        2. Boolean Pandas Series identifying invalid rows.
+    """
 
     results = []
 
     validation_rules = [
-
         check_missing_values,
-
         check_duplicate_rows,
-
         check_email_format,
-
         check_negative_values,
     ]
 
     for rule in validation_rules:
-
         results.append(rule(df))
 
-    return results
+    invalid_mask = _build_invalid_mask(df)
+
+    return results, invalid_mask
 
 
-"""
-Clean Dataset
-"""
+# --------------------------------------------------
+# Clean Dataset
+# --------------------------------------------------
 
-def clean_dataset(df):
 
-    cleaned = df.copy()
+def clean_dataset(
+    df: pd.DataFrame,
+    invalid_mask: Optional[pd.Series] = None,
+) -> pd.DataFrame:
+    """
+    Return a dataset containing only rows that passed
+    all validation rules.
 
-    cleaned = cleaned.drop_duplicates()
+    If invalid_mask is provided, it is used directly.
 
-    cleaned = cleaned.dropna()
+    If invalid_mask is not provided, the function builds the
+    mask using the same validation rules used by run_validations().
+    """
+
+    if invalid_mask is None:
+        invalid_mask = _build_invalid_mask(df)
+
+    cleaned = df.loc[~invalid_mask].copy()
 
     return cleaned
