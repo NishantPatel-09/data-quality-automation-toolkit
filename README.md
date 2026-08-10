@@ -1,260 +1,250 @@
 # 📊 Data Quality Automation Toolkit
 
-> **A modular Python application that automates CSV data validation, quality reporting, and dataset cleaning using software engineering best practices.**
+> A modular Python application that automates CSV data validation, quality reporting, and clean/invalid dataset export.
 
-![Python](https://img.shields.io/badge/Python-3.11+-blue)
-![Status](https://img.shields.io/badge/Status-Active-success)
-![License](https://img.shields.io/badge/License-MIT-green)
-![Testing](https://img.shields.io/badge/Testing-Pytest-orange)
+[![Python](https://img.shields.io/badge/Python-3.9%2B-blue)](https://www.python.org/)
+[![CI](https://img.shields.io/badge/CI-GitHub%20Actions-success)](https://github.com/NishantPatel-09/data-quality-automation-toolkit/actions)
+[![Tests](https://img.shields.io/badge/Tests-28%20passed-orange)](https://github.com/NishantPatel-09/data-quality-automation-toolkit)
+[![License](https://img.shields.io/badge/License-MIT-green)](LICENSE)
+
+## 🎯 Project Overview
+
+Data quality checks are often repetitive when datasets arrive from different sources. This project automates a small but realistic data-quality workflow:
+
+1. Load a CSV dataset.
+2. Detect or accept its delimiter.
+3. Validate the required schema.
+4. Normalize selected column types.
+5. Run four data-quality validation rules.
+6. Generate console, TXT, and JSON validation results.
+7. Identify invalid rows using a combined Boolean mask.
+8. Export clean and invalid datasets.
+9. Preserve the source delimiter during export.
+10. Record application activity through structured logging.
+
+The project was intentionally developed as a modular software application rather than a single script, with separate modules for reading, validation, reporting, exporting, logging, configuration, utilities, and exception handling.
 
 ---
 
-### Skills Demonstrated
+## 💼 Problem Statement
 
-- Python Programming
-- Object-Oriented Programming (OOP)
-- Pandas
-- CSV Data Processing
-- Data Validation
-- Data Cleaning
-- Modular Software Architecture
-- Exception Handling
-- Logging
-- Unit Testing (Pytest)
-- Git & GitHub Workflow
-- Command-Line Interfaces (CLI)
-- Clean Code Principles
-
----
-
-# 📖 Why This Project?
-
-Data quality is one of the most common challenges in analytics and data engineering workflows.
-
-While working with retail datasets at **NielsenIQ**, I frequently encountered issues such as:
+CSV datasets used for reporting, analytics, and downstream processing can contain issues such as:
 
 - Missing values
 - Duplicate records
 - Invalid email addresses
-- Inconsistent data
-- Negative numeric values
-- Manual validation efforts
+- Negative sales values
+- Unsupported file types
+- Missing required columns
+- Empty or malformed input files
 
-These repetitive quality checks inspired me to build a reusable Python toolkit capable of automatically validating datasets and generating actionable reports.
+Manual checks are repetitive, inconsistent, and difficult to scale.
 
-Rather than creating a one-time script, I approached the project like a small production application by applying software engineering principles including:
-
-- Modular architecture
-- Separation of concerns
-- Structured logging
-- Custom exception handling
-- Unit testing
-- Reusable utility functions
-- Version control with Git
-
-The result is a lightweight yet extensible toolkit suitable for learning software engineering fundamentals while solving a realistic business problem.
+The toolkit provides a reusable command-line workflow that detects these issues and separates valid and invalid records for further processing.
 
 ---
 
-# 💼 Business Problem
+## ✨ Key Features
 
-Organizations often receive CSV datasets from multiple systems, vendors, or business teams.
+### 📥 CSV ingestion
 
-Before this data can be used for:
+- CSV input through a command-line interface
+- Automatic delimiter detection
+- Supported delimiters:
+  - `,`
+  - `;`
+  - `|`
+  - tab (`\t`)
+- Optional explicit delimiter through the reader API
+- UTF-8 input handling
+- Required-column schema validation
+- Controlled handling of missing, empty, unsupported, and malformed files
 
-- Reporting
-- Business Intelligence
-- Analytics
-- Machine Learning
-- Data Warehousing
+### 🔍 Data validation
 
-it must first be validated for quality.
+Four validation rules are currently implemented:
 
-Manual validation is:
+| Rule | Purpose |
+|---|---|
+| Missing Values | Identifies rows containing one or more missing values |
+| Duplicate Rows | Identifies duplicate occurrences after the first record |
+| Email Validation | Checks the configured email column against the supported email pattern |
+| Negative Values | Identifies negative values in the `Sales` column |
 
-- Time-consuming
-- Error-prone
-- Difficult to scale
-- Inconsistent across users
+Each rule returns a structured `ValidationResult` containing:
 
-This project automates common validation rules, helping analysts quickly identify problematic records while producing clean datasets ready for downstream processing.
+- Rule name
+- PASS/FAIL status
+- Number of affected rows
+- Human-readable details
 
----
+### 🧹 Dataset cleaning
 
-# ✅ Solution Overview
+The validation engine produces a combined invalid-row Boolean mask.
 
-The **Data Quality Automation Toolkit** performs the following operations:
+Rows marked `True` are considered invalid because they failed at least one validation rule.
 
-1. Reads a CSV dataset.
-2. Validates common data quality rules.
-3. Detects problematic records.
-4. Generates detailed validation reports.
-5. Exports a cleaned dataset.
-6. Exports invalid records separately.
-7. Logs the execution process.
+The clean dataset contains only rows that pass all rules.
 
-The modular architecture makes it easy to extend the toolkit with additional validation rules in future releases.
+### 📤 Dataset export
 
----
+The toolkit exports:
 
-# ✨ Key Features
+- Clean records
+- Invalid records
 
-## 📂 Dataset Processing
+Export filenames can be timestamped, and the original source delimiter is preserved for generated CSV files.
 
-- CSV file ingestion
-- Automatic file validation
-- Configurable input datasets
+### 📑 Reporting
 
----
+Validation results can be:
 
-## 🔍 Data Validation
+- Displayed in the console
+- Written to a TXT report
+- Written to a JSON report
 
-- Missing value detection
-- Duplicate row detection
-- Invalid email detection
-- Negative numeric value detection
+### 📝 Logging
 
----
+Application activity is recorded in:
 
-## 📑 Reporting
+```text
+logs/application.log
+```
 
-- Console summary
-- Text report generation
-- JSON report generation
+Expected application/input conditions are handled separately from unexpected exceptions to keep normal error messages readable while retaining logging for troubleshooting.
 
----
+### ⚠️ Custom exceptions
 
-## 📤 Export
+The project defines a small domain-specific exception hierarchy:
 
-- Clean dataset export
-- Invalid record export
-- Timestamped filenames
-
----
-
-## ⚙️ Software Engineering
-
-- Modular architecture
-- Single Responsibility Principle
-- Reusable components
-- Reusable Utility Functions
-- Structured logging
-- Custom exceptions
-- Utility helper functions
-- Command-line interface
-- Unit testing with Pytest
-- Clean project structure
-- Separation of Concerns
-- Logging
-- Git Version Control
-- Semantic Versioning
-- GitHub Actions (CI)
+- `DataQualityToolkitError`
+- `InvalidFileTypeError`
+- `DatasetReadError`
+- `ValidationError`
+- `ExportError`
+- `InvalidSchemaError`
 
 ---
 
-# 🏗️ System Architecture
+## 🏗️ Architecture
 
-The toolkit follows a modular architecture where each module is responsible for a single task. This improves maintainability, readability, and testability while making it easier to extend the application with additional validation rules.
+The project follows a modular architecture with separation of responsibilities:
 
-```mermaid
-flowchart TD
+```text
+                    ┌─────────────────────┐
+                    │      CLI / main     │
+                    │      main.py        │
+                    └──────────┬──────────┘
+                               │
+                               ▼
+                    ┌─────────────────────┐
+                    │       reader.py     │
+                    │ Load + schema check │
+                    └──────────┬──────────┘
+                               │
+                               ▼
+                    ┌─────────────────────┐
+                    │     validator.py    │
+                    │ Validation + masks  │
+                    └──────┬────────┬─────┘
+                           │        │
+                 ┌─────────┘        └─────────┐
+                 ▼                            ▼
+       ┌──────────────────┐          ┌──────────────────┐
+       │   reporter.py    │          │   exporter.py    │
+       │ TXT / JSON / CLI │          │ Clean / Invalid  │
+       └──────────────────┘          └──────────────────┘
+                 │                            │
+                 ▼                            ▼
+             reports/                     data/output/
 
-A[CSV Dataset] --> B[CSV Reader]
+       logger.py  →  logs/application.log
+       config.py  →  shared configuration
+       utils.py   →  reusable helper functions
+       exceptions.py → domain-specific errors
+```
 
-B --> C[Validation Engine]
+### Module responsibilities
 
-C --> D[Missing Value Check]
-C --> E[Duplicate Row Check]
-C --> F[Email Validation]
-C --> G[Negative Value Check]
+| Module | Responsibility |
+|---|---|
+| `main.py` | CLI entry point and application workflow |
+| `reader.py` | File loading, delimiter detection, schema validation, type normalization |
+| `validator.py` | Validation rules, invalid-row mask, dataset cleaning |
+| `reporter.py` | Console, TXT, and JSON validation reporting |
+| `exporter.py` | Clean/invalid dataset export and output filename generation |
+| `logger.py` | Application logging configuration |
+| `config.py` | Paths, supported file types, required columns, delimiters, encoding |
+| `utils.py` | Reusable helper functions |
+| `exceptions.py` | Domain-specific exception hierarchy |
 
-D --> H[Validation Results]
-E --> H
-F --> H
-G --> H
+---
 
-H --> I[Report Generator]
+## 🔄 Application Workflow
 
-H --> J[Dataset Cleaner]
-
-I --> K[Text Report]
-I --> L[JSON Report]
-
-J --> M[Clean Dataset]
-
-J --> N[Invalid Records]
-
-K --> O[Reports Folder]
-L --> O
-
-M --> P[Output Folder]
-N --> P
-
-style A fill:#E3F2FD
-style C fill:#FFF3E0
-style H fill:#E8F5E9
-style I fill:#F3E5F5
-style J fill:#F3E5F5
+```text
+Input CSV
+   │
+   ▼
+Detect / select delimiter
+   │
+   ▼
+Load with Pandas
+   │
+   ▼
+Validate required schema
+   │
+   ▼
+Normalize selected column types
+   │
+   ▼
+Run 4 validation rules
+   │
+   ├───────────────┐
+   ▼               ▼
+Reports       Invalid-row mask
+   │               │
+   ├─ TXT          ├─ Clean rows
+   └─ JSON         └─ Invalid rows
+                       │
+                       ▼
+                    CSV exports
 ```
 
 ---
 
-# 🔄 Application Workflow
-
-The following workflow illustrates how a dataset moves through the application.
-
-```mermaid
-flowchart LR
-
-Start([Start])
-
-Start --> ReadCSV
-
-ReadCSV[Read CSV Dataset]
-
-ReadCSV --> Validate
-
-Validate[Run Validation Rules]
-
-Validate --> Reports
-
-Reports[Generate Reports]
-
-Reports --> Clean
-
-Clean[Create Clean Dataset]
-
-Clean --> Export
-
-Export[Export Files]
-
-Export --> End([Finish])
-```
-
----
-
-# 📂 Folder Structure
+## 📂 Project Structure
 
 ```text
 data-quality-automation-toolkit/
-
+│
 ├── .github/
 │   └── workflows/
 │       └── python.yml
 │
+├── assets/
+│   └── images/
+│       ├── application_log.png
+│       ├── project_structure.png
+│       ├── report_json.png
+│       ├── report_txt.png
+│       └── terminal.png
+│
 ├── data/
 │   ├── sample/
-│   │   ├── sales_data.csv
-│   │   └── invalid_sales_data.csv
-│   │
-│   └── output/                 # Generated during runtime
+│   │   └── sales.csv
+│   └── output/
+│       ├── clean/
+│       └── invalid/
 │
-├── logs/                       # Runtime logs (Git ignored)
+├── logs/
+│   └── application.log          # Generated at runtime
 │
-├── reports/                    # Validation reports (Git ignored)
+├── reports/
+│   ├── validation_report.txt    # Generated at runtime
+│   └── validation_report.json   # Generated at runtime
 │
 ├── src/
-│   ├── __init__.py
 │   ├── config.py
 │   ├── exceptions.py
 │   ├── exporter.py
@@ -274,1150 +264,470 @@ data-quality-automation-toolkit/
 │   └── test_validator.py
 │
 ├── .gitignore
-├── CHANGELOG.md
 ├── LICENSE
 ├── README.md
 └── requirements.txt
 ```
 
----
-
-# 📦 Module Responsibilities
-
-| Module | Responsibility |
-|---------|----------------|
-| **main.py** | Application entry point and command-line interface |
-| **reader.py** | Reads CSV datasets and validates input files |
-| **validator.py** | Executes all data quality validation rules |
-| **reporter.py** | Generates text and JSON validation reports |
-| **exporter.py** | Exports cleaned datasets and invalid records |
-| **logger.py** | Configures application logging |
-| **utils.py** | Shared utility/helper functions |
-| **exceptions.py** | Custom exception hierarchy |
-| **config.py** | Centralized project configuration |
+> `logs/`, `reports/`, and generated output files are runtime artifacts and are not intended to be committed to the repository.
 
 ---
 
-# 🔀 Data Flow
+## 📸 Demo
 
-The following sequence illustrates how data moves through the system.
+The repository contains screenshots demonstrating the main capabilities of the toolkit.
 
-```text
-CSV File
-    │
-    ▼
-reader.py
-    │
-    ▼
-Pandas DataFrame
-    │
-    ▼
-validator.py
-    │
-    ├──────────────┐
-    ▼              ▼
-reporter.py    exporter.py
-    │              │
-    ▼              ▼
-Reports      Clean Dataset
-             Invalid Dataset
-```
+### CLI Execution
 
----
+![Terminal execution](assets/images/terminal.png)
 
-# 🛠️ Technology Stack
+### Validation Report
 
-## Programming Language
+![Text validation report](assets/images/report_txt.png)
 
-- Python 3.11+
+### JSON Report
+
+![JSON validation report](assets/images/report_json.png)
+
+### Application Logging
+
+![Application log](assets/images/application_log.png)
+
+### Project Structure
+
+![Project structure](assets/images/project_structure.png)
 
 ---
 
-## Libraries
+## 🛠️ Technology Stack
 
-| Library | Purpose |
-|----------|---------|
-| Pandas | CSV processing and data manipulation |
-| pathlib | Cross-platform file handling |
-| logging | Structured application logging |
-| argparse | Command-line interface |
-| dataclasses | Structured validation results |
-| json | JSON report generation |
-| pytest | Unit testing |
-
----
-
-# 📊 Project Metrics
-
-| Metric | Value |
-|---------|------:|
-| Programming Language | Python |
-| Core Modules | 9 |
-| Validation Rules | 4 |
-| Report Formats | 2 |
-| Export Formats | CSV |
-| Unit Test Framework | Pytest |
-| Architecture Style | Modular |
-| Logging | Enabled |
-| CLI Support | Yes |
-| License | MIT |
+| Technology | Purpose |
+|---|---|
+| Python | Application development |
+| Pandas | Tabular data loading and processing |
+| `pathlib` | File and directory handling |
+| `csv` | Delimiter detection |
+| `argparse` | CLI argument parsing |
+| `logging` | Application logging |
+| `dataclasses` | Structured validation results |
+| `json` | JSON report generation |
+| Pytest | Automated testing |
+| Git | Version control |
+| GitHub Actions | Continuous integration |
 
 ---
 
-# 🎯 Skills Demonstrated
+## ⚙️ Configuration
 
-## Programming
+Central configuration is maintained in `src/config.py`.
 
-- Python
-- Object-Oriented Programming
-- Exception Handling
-- File Processing
-- Data Structures
+Current configuration includes:
 
----
+- Supported file type: `.csv`
+- Default encoding: UTF-8
+- Required columns:
+  - `OrderID`
+  - `Customer`
+  - `Email`
+  - `Sales`
+- Supported delimiters:
+  - comma
+  - semicolon
+  - pipe
+  - tab
 
-## Data Engineering
-
-- CSV Processing
-- Data Validation
-- Data Cleaning
-- Data Export
-- Report Generation
-
----
-
-## Software Engineering
-
-- Modular Design
-- Clean Code
-- Logging
-- Testing
-- Git Workflow
-- Documentation
-- Command-Line Applications
+The reader stores the detected/used source delimiter in DataFrame metadata so that the exporter can preserve it.
 
 ---
 
-# 💡 Design Philosophy
+## 🚀 Installation
 
-This project was intentionally designed to resemble a lightweight production application rather than a collection of standalone scripts.
-
-The primary design goals were:
-
-- Maintainability
-- Readability
-- Testability
-- Extensibility
-- Reusability
-
-Each module has a single, clearly defined responsibility, making it easier to modify or extend the application without affecting unrelated components.
-
----
-
-# 🚀 Project Evolution
-
-This project was developed incrementally using a feature-based workflow to simulate a real software development lifecycle.
-
-```text
-Version 0.1
-│
-├── Initial project structure
-│
-├── CSV Reader Module
-│
-├── Validation Engine
-│
-├── Report Generator
-│
-├── Dataset Export Module
-│
-├── Command-Line Interface (CLI)
-│
-├── Logging & Configuration
-│
-├── Utility Functions
-│
-├── Custom Exceptions
-│
-├── Unit Testing
-│
-└── 📦 Version 1.0.0
-```
-
-This iterative development approach made the project easier to design, test, review, and extend.
-
----
-
-# ⚙️ Installation
-
-## 1. Clone the Repository
+### 1. Clone the repository
 
 ```bash
 git clone https://github.com/NishantPatel-09/data-quality-automation-toolkit.git
-```
-
----
-
-## 2. Navigate to the Project
-
-```bash
 cd data-quality-automation-toolkit
 ```
 
----
+### 2. Create a virtual environment
 
-## 3. Create a Virtual Environment
-
-### Windows
+#### Windows
 
 ```bash
 python -m venv .venv
-
 .venv\Scripts\activate
 ```
 
-### Linux / macOS
+#### Linux / macOS
 
 ```bash
 python3 -m venv .venv
-
 source .venv/bin/activate
 ```
 
----
-
-## 4. Install Dependencies
+### 3. Install project dependencies
 
 ```bash
-pip install -r requirements.txt
-```
-
----
-
-## 5. Verify Installation
-
-```bash
-python --version
-```
-
-Recommended version:
-
-```
-Python 3.11+
+python -m pip install -r requirements.txt
 ```
 
 ---
 
-# ▶️ Running the Application
+## ▶️ Run the Application
 
-Run the toolkit using:
-
-```bash
-python src/main.py --input data/sample/sales_data.csv
-```
-
-For verbose execution:
+From the repository root:
 
 ```bash
-python src/main.py --input data/sample/sales_data.csv --verbose
+python src/main.py --input data/sample/sales.csv
 ```
 
----
+### Verbose option
 
-# 📥 Command-Line Arguments
+The CLI also accepts:
+
+```bash
+python src/main.py --input data/sample/sales.csv --verbose
+```
+
+> The current CLI accepts the `--verbose` flag. The application workflow currently uses the configured logger for file logging.
+
+### CLI arguments
 
 | Argument | Required | Description |
-|----------|:--------:|-------------|
-| `--input` | ✅ | Path to the CSV dataset |
-| `--verbose` | ❌ | Enables detailed logging |
+|---|:---:|---|
+| `--input` | Yes | Path to the input CSV file |
+| `--verbose` | No | Enables the verbose CLI option |
 
 ---
 
-# 📋 Sample Dataset
+## 📋 Sample Dataset
 
-The repository contains sample datasets for demonstration and testing.
+The demonstration dataset is:
 
 ```text
-data/
-└── sample/
-    │
-    ├── sales_data.csv
-    │
-    └── invalid_sales_data.csv
+data/sample/sales.csv
 ```
 
-These datasets intentionally include common data quality issues such as:
+It uses the pipe (`|`) delimiter and intentionally contains several quality issues, including:
 
-- Missing values
 - Duplicate records
-- Invalid email addresses
-- Negative numeric values
+- Missing values
+- Invalid email data
+- A negative sales value
 
-to demonstrate the validation engine.
-
----
-
-# 🔎 Validation Rules
-
-The toolkit currently performs the following validations.
-
-| Rule | Description | Output |
-|------|-------------|--------|
-| Missing Values | Detects empty fields | PASS / FAIL |
-| Duplicate Rows | Detects duplicate records | PASS / FAIL |
-| Invalid Emails | Validates email format | PASS / FAIL |
-| Negative Values | Detects unexpected negative numbers | PASS / FAIL |
+This makes it useful for demonstrating the complete validation and export workflow.
 
 ---
 
-# 📤 Generated Outputs
+## 📊 Validation Results
 
-After execution, the toolkit generates the following artifacts.
+Each validation produces a structured result.
 
-## Reports
+Example:
+
+```text
+Rule                    Status    Rows    Details
+---------------------------------------------------------------------------
+Missing Values          FAIL      2       2 rows contain 3 missing values.
+Duplicate Rows          FAIL      1       1 duplicate rows detected.
+Email Validation        FAIL      2       2 rows contain invalid email addresses.
+Negative Values         FAIL      1       1 rows contain negative value.
+```
+
+The `Rows` value represents **affected rows**, rather than the total number of individual invalid values.
+
+---
+
+## 📤 Generated Outputs
+
+### Reports
 
 ```text
 reports/
-│
 ├── validation_report.txt
-|
 └── validation_report.json
 ```
 
----
-
-## Exported Data
+### Exported datasets
 
 ```text
-data/
-└── output/
-    │
-    ├── clean/
-    │   └── clean_dataset_YYYYMMDD_HHMMSS.csv
-    │
-    └── invalid/
-        └── invalid_dataset_YYYYMMDD_HHMMSS.csv
+data/output/
+├── clean/
+│   └── clean_sales_YYYYMMDD_HHMMSS.csv
+└── invalid/
+    └── invalid_sales_YYYYMMDD_HHMMSS.csv
 ```
 
----
+The exported datasets preserve the delimiter used by the input dataset.
 
-## Logs
+### Logs
 
 ```text
 logs/
-|
 └── application.log
 ```
 
 ---
 
-# 📊 Example Console Output
+## 🧪 Testing
 
-```text
-================================================
+The project currently contains **28 automated tests** covering the reader, validator, reporter, exporter, and utility functionality.
 
-Data Quality Automation Toolkit
-
-================================================
-
-Dataset Loaded Successfully
-
-Running Validation Rules...
-
-✔ Missing Values ........ PASS
-
-✔ Duplicate Rows ........ PASS
-
-✔ Email Validation ...... FAIL
-
-✔ Negative Values ....... PASS
-
-Validation Complete.
-
-Reports Generated.
-
-Clean Dataset Exported.
-
-Invalid Records Exported.
-
-Execution Completed Successfully.
-```
-
----
-
-# 📄 Example JSON Report
-
-```json
-[
-  {
-    "rule": "Missing Values",
-    "status": "PASS",
-    "affected_rows": 0,
-    "message": "No missing values detected."
-  },
-  {
-    "rule": "Email Validation",
-    "status": "FAIL",
-    "affected_rows": 2,
-    "message": "Invalid email addresses found."
-  }
-]
-```
-
----
-
-# 📄 Example Text Report
-
-```text
-============================
-
-Validation Report
-
-============================
-
-Rule                 Status
-
----------------------------------
-
-Missing Values       PASS
-
-Duplicate Rows       PASS
-
-Email Validation     FAIL
-
-Negative Values      PASS
-
----------------------------------
-
-Summary
-
-PASS : 3
-
-FAIL : 1
-```
-
----
-
-# 🔍 Error Handling
-
-The toolkit provides descriptive error messages for common issues.
-
-Examples include:
-
-- File not found
-- Invalid file extension
-- Empty dataset
-- CSV parsing errors
-- Export failures
-
-Custom exceptions are used to improve readability and debugging.
-
----
-
-# 🧪 Running the Test Suite
-
-Run all tests:
+Run the complete test suite from the repository root:
 
 ```bash
-pytest
+python -m pytest
 ```
 
-Run with verbose output:
-
-```bash
-pytest -v
-```
-
-Generate a coverage report (optional):
-
-```bash
-pytest --cov=src
-```
-
----
-
-# ✅ Expected Results
-
-After a successful run, you should have:
+Expected result:
 
 ```text
-✔ Validation completed
+28 passed
+```
 
-✔ Reports generated
+### Test modules
 
-✔ Clean dataset exported
+| Test file | Focus |
+|---|---|
+| `test_reader.py` | File loading, empty files, missing files, invalid extensions |
+| `test_validator.py` | Validation rules, combined invalid mask, dataset cleaning |
+| `test_reporter.py` | TXT and JSON report generation |
+| `test_exporter.py` | Clean/invalid exports and invalid-mask validation |
+| `test_utils.py` | Utility/helper functions |
+| `conftest.py` | Shared pytest fixtures and test import configuration |
 
-✔ Invalid rows exported
+### CI
 
-✔ Log file generated
+GitHub Actions runs the automated test suite on:
 
-✔ No unhandled exceptions
+- Pushes
+- Pull requests
+
+The workflow currently uses Python 3.11 on Ubuntu and installs the project's dependencies before running Pytest.
+
+---
+
+## 🧯 Error Handling
+
+The application distinguishes expected input/application conditions from unexpected failures.
+
+Examples of expected conditions include:
+
+- Missing input file
+- Unsupported file extension
+- Empty CSV file
+- Missing required columns
+- CSV parsing problems
+
+For expected application conditions, the CLI displays a concise:
+
+```text
+Application Error: ...
+```
+
+message rather than exposing an unnecessary traceback to the user.
+
+Unexpected exceptions are logged with exception details to support troubleshooting.
+
+---
+
+## 🧠 Engineering Decisions
+
+### Why Pandas?
+
+Pandas provides convenient tabular data loading, type conversion, filtering, and row-level processing while keeping the validation implementation readable.
+
+### Why `pathlib`?
+
+`pathlib` provides an object-oriented approach to paths and directory operations and avoids excessive manual path-string manipulation.
+
+### Why separate validation from reporting?
+
+`validator.py` determines whether data violates quality rules.
+
+`reporter.py` presents those results.
+
+This separation keeps business logic independent from presentation/output logic and makes both components easier to test.
+
+### Why a combined invalid-row mask?
+
+Each row-level rule can identify affected records independently. Combining those masks creates one consistent definition of an invalid record that can be reused by:
+
+- Dataset cleaning
+- Invalid-row export
+- Processing summaries
+
+### Why preserve the source delimiter?
+
+The toolkit may receive pipe-, semicolon-, tab-, or comma-delimited CSV data. Preserving the source delimiter prevents the export process from silently changing the dataset's format.
+
+### Why custom exceptions?
+
+Domain-specific exceptions make expected application failures easier to identify and handle without relying exclusively on generic exceptions.
+
+---
+
+## 🧪 Quality & Reliability
+
+The project has been developed with an emphasis on:
+
+- Modular responsibilities
+- Reusable functions
+- Explicit validation rules
+- Controlled exception handling
+- Structured logging
+- Automated tests
+- Git-based version control
+- Continuous integration
+- Clear separation between runtime artifacts and source code
+
+The current verified local test result is:
+
+```text
+28 passed
 ```
 
 ---
 
-# 📈 Performance Notes
+## ⚠️ Current Limitations
 
-The current implementation is designed for:
+The current release focuses on CSV-based data-quality automation.
 
-- Small to medium-sized CSV datasets
-- Educational purposes
-- Portfolio demonstrations
-- Learning software engineering practices
+It does not currently provide:
 
-For very large datasets (millions of rows), future versions may incorporate:
-
-- Chunked processing
-- Parallel execution
-- Database-backed validation
-- Distributed processing frameworks
-
----
-
-# 🔒 Current Limitations
-
-Version **1.0.0** intentionally focuses on core functionality.
-
-The project currently does **not** include:
-
-- Database integration
-- Excel file support
-- REST APIs
+- Excel input support
+- JSON input support
+- Database connectivity
+- REST API ingestion
 - Authentication
 - Distributed processing
 - Cloud deployment
+- Large-scale chunked processing
 
-These enhancements are planned for future versions.
-
----
-
-# 🧪 Quality Assurance
-
-This project was developed with an emphasis on writing maintainable, reliable, and testable code.
-
-Rather than only verifying that the application works, the testing strategy focuses on validating the expected behaviour of each module independently.
-
-The project follows a modular testing approach where every major component has its own dedicated test file.
+The project is intentionally designed as a small-to-medium dataset automation toolkit and portfolio project.
 
 ---
 
-# 🧩 Testing Strategy
+## 🗺️ Roadmap
 
-The application is tested at the module level using **Pytest**.
+Potential future enhancements include:
 
-Each module is validated independently to ensure that changes in one component do not unintentionally affect another.
-
-| Module | Test Coverage |
-|---------|---------------|
-| CSV Reader | File validation, CSV loading, error handling |
-| Validation Engine | All validation rules |
-| Report Generator | Text & JSON report generation |
-| Export Module | Dataset export functionality |
-| Utility Functions | Helper functions and reusable logic |
-
----
-
-# 📂 Test Structure
-
-```text
-tests/
-|
-├── conftest.py
-|
-├── test_reader.py
-|
-├── test_validator.py
-|
-├── test_reporter.py
-|
-├── test_exporter.py
-|
-└── test_utils.py
-```
-
----
-
-# ✅ Testing Philosophy
-
-The project follows three levels of testing.
-
-## 1. Functional Tests
-
-Verifies that features work correctly under normal conditions.
-
-Examples:
-
-- Read a valid CSV file
-- Generate reports successfully
-- Export clean datasets
-
----
-
-## 2. Defensive Tests
-
-Ensures the application handles invalid inputs gracefully.
-
-Examples:
-
-- Missing files
-- Unsupported file extensions
-- Empty datasets
-- Invalid email addresses
-
----
-
-## 3. Edge Case Tests
-
-Validates application behaviour under unusual conditions.
-
-Examples:
-
-- Duplicate records
-- Missing values
-- Negative numeric values
-- Empty strings
-
----
-
-# 📈 Code Quality Practices
-
-The project follows several software engineering best practices.
-
-## ✔ Modular Architecture
-
-Each module has a single responsibility.
-
-This makes the project:
-
-- Easier to maintain
-- Easier to test
-- Easier to extend
-
----
-
-## ✔ Meaningful Naming
-
-Functions, variables, and modules use descriptive names that clearly communicate their purpose.
-
-Example:
-
-```python
-generate_output_filename()
-
-check_missing_values()
-
-export_invalid_rows()
-```
-
----
-
-## ✔ Exception Handling
-
-The application uses custom exceptions to improve readability and simplify debugging.
-
-Instead of relying only on generic Python exceptions, project-specific exceptions communicate failures more clearly.
-
-Examples include:
-
-- InvalidFileTypeError
-- DatasetReadError
-- ValidationError
-- ExportError
-
----
-
-## ✔ Structured Logging
-
-Instead of relying on `print()` statements, the project uses Python's `logging` module.
-
-Benefits include:
-
-- Easier debugging
-- Better traceability
-- Timestamped execution history
-- Production-friendly logging
-
-Generated logs are stored in:
-
-```text
-logs/application.log
-```
-
----
-
-## ✔ Utility Functions
-
-Reusable functionality has been extracted into `utils.py`.
-
-Examples include:
-
-- Email validation
-- Timestamp generation
-- Output filename generation
-- Directory creation
-
-This reduces code duplication and improves maintainability.
-
----
-
-# 🔄 Continuous Integration
-
-The repository includes a GitHub Actions workflow that automatically executes the test suite whenever changes are pushed.
-
-Workflow:
-
-```text
-Push Code
-      │
-      ▼
-Install Dependencies
-      │
-      ▼
-Run Pytest
-      │
-      ▼
-Report Status
-```
-
-This helps ensure that new changes do not break existing functionality.
-
----
-
-# 📊 Quality Checklist
-
-Before every release, the following checks should pass.
-
-| Check | Status |
-|--------|:------:|
-| Project builds successfully | ✅ |
-| Unit tests pass | ✅ |
-| README updated | ✅ |
-| CHANGELOG updated | ✅ |
-| No generated files committed | ✅ |
-| Logging configured | ✅ |
-| Exception handling implemented | ✅ |
-| Repository structure verified | ✅ |
-
----
-
-# 🏛️ Software Engineering Principles
-
-The project follows several widely accepted engineering principles.
-
-### Separation of Concerns
-
-Reading data, validating data, generating reports, and exporting datasets are handled by different modules.
-
----
-
-### Single Responsibility Principle
-
-Each module focuses on one primary responsibility.
-
----
-
-### Reusability
-
-Shared functionality is implemented once and reused throughout the application.
-
----
-
-### Maintainability
-
-The project structure allows new validation rules or report formats to be added with minimal changes.
-
----
-
-### Extensibility
-
-Future enhancements such as database support or Excel processing can be added without major architectural changes.
-
----
-
-# 🎯 Design Decisions
-
-## Why Pandas?
-
-Pandas provides efficient CSV processing while keeping the implementation concise and readable.
-
----
-
-## Why Pathlib?
-
-`pathlib` offers a modern, object-oriented approach to file handling that is more portable than using string-based paths.
-
----
-
-## Why JSON Reports?
-
-JSON reports enable future integration with dashboards, APIs, and other automation tools.
-
----
-
-## Why Separate Reporting from Validation?
-
-Validation focuses only on identifying issues.
-
-Reporting focuses only on presenting results.
-
-Keeping these concerns separate improves maintainability and simplifies testing.
-
----
-
-## Why Use Custom Exceptions?
-
-Custom exceptions improve readability and make debugging easier by providing meaningful, domain-specific error messages.
-
----
-
-# 📚 Skills Demonstrated
-
-## Programming
-
-- Python
-- Object-Oriented Programming
-- File Handling
-- Exception Handling
-
----
-
-## Data Processing
-
-- CSV Processing
-- Data Cleaning
-- Data Validation
-- Report Generation
-
----
-
-## Software Engineering
-
-- Modular Architecture
-- Logging
-- Unit Testing
-- Documentation
-- Git Workflow
-- Version Control
-
----
-
-## Professional Practices
-
-- Clean Code
-- Reusable Components
-- Structured Project Layout
-- Continuous Integration
-- Semantic Versioning
-
----
-
-# 🧠 What I Learned
-
-Developing this project strengthened my understanding of several important software engineering concepts.
-
-Key takeaways include:
-
-- Designing modular applications
-- Separating business logic into independent components
-- Writing reusable helper functions
-- Using logging instead of print debugging
-- Implementing custom exception hierarchies
-- Writing maintainable unit tests
-- Structuring projects for long-term scalability
-- Applying Git and GitHub workflows to a real project
-
-These lessons have significantly improved my confidence in designing and implementing production-oriented Python applications.
-
----
-
-# 🚀 Project Roadmap
-
-The current release focuses on building a robust foundation for data quality validation.
-
-Future versions will continue extending the project while maintaining the existing modular architecture.
-
-| Version | Planned Features | Status |
-|----------|------------------|:------:|
-| **v1.0.0** | CSV Reader, Validation Engine, Reports, Export Module, CLI, Logging, Unit Tests | ✅ Released |
-| **v1.1.0** | HTML Report Generation | ⬜ Planned |
-| **v1.2.0** | Excel File Support | ⬜ Planned |
-| **v1.3.0** | Configurable Validation Rules (YAML/JSON) | ⬜ Planned |
-| **v1.4.0** | SQLite Database Export | ⬜ Planned |
-| **v2.0.0** | REST API | ⬜ Planned |
-| **v2.1.0** | Streamlit Dashboard | ⬜ Planned |
-| **v2.2.0** | Docker Support | ⬜ Planned |
-
----
-
-# 🌟 Future Enhancements
-
-Some potential improvements that could further increase the usability and scalability of this toolkit include:
-
-## Data Sources
-
-- Excel (.xlsx) support
-- JSON input files
+### Data sources
+- Excel (`.xlsx`) support
+- JSON input
 - Database connectivity
-- REST API ingestion
+- API-based ingestion
 
----
-
-## Validation Rules
-
-- Date format validation
-- Phone number validation
-- Null percentage thresholds
-- Custom business rules
+### Validation
+- Date validation
+- Phone-number validation
+- Configurable validation rules
 - Cross-column validation
+- Threshold-based quality rules
 
----
-
-## Reporting
-
+### Reporting
 - HTML reports
 - Interactive dashboards
 - PDF reports
 - Email notifications
 
----
-
-## Performance
-
+### Scalability
 - Chunked CSV processing
 - Parallel validation
-- Multi-threading
-- Processing progress indicator
+- Progress reporting
+
+### Deployment
+- Docker support
+- REST API
+- Streamlit dashboard
+- Cloud deployment
+
+These are future possibilities, not current features.
 
 ---
 
-## Deployment
+## 🔐 Security & Data Handling
 
-- Docker containerization
-- Streamlit web application
-- REST API deployment
-- Cloud deployment (Azure / AWS)
+The toolkit is designed to process local CSV files supplied by the user.
 
----
+The repository's demonstration data is synthetic/sample data. Runtime logs and generated reports/exports are treated as generated artifacts and should not be committed when they contain sensitive or production data.
 
-# 🎓 Lessons Learned
+Before publishing a dataset or screenshot, verify that it does not expose:
 
-Building this project significantly strengthened my understanding of software engineering principles.
-
-### Technical Lessons
-
-- Designing modular Python applications
-- Separating business logic into reusable modules
-- Using Pandas for structured data processing
-- Working with file systems using `pathlib`
-- Creating reusable helper functions
-- Implementing structured logging
-- Writing meaningful unit tests
+- Personal information
+- Credentials
+- Tokens
+- Production customer data
+- Private filesystem information
 
 ---
 
-### Software Engineering Lessons
+## 📜 Versioning
 
-- Planning before implementation
-- Incremental development
-- Version control using Git
-- Writing maintainable code
-- Importance of documentation
-- Designing for extensibility
-
----
-
-### Personal Growth
-
-This project helped me become more confident in:
-
-- Breaking down large problems into manageable tasks.
-- Thinking about maintainability rather than only functionality.
-- Designing software that is easier to test and extend.
-- Explaining architectural decisions with confidence.
-
----
-
-# 🙏 Acknowledgements
-
-This project was developed as part of my continuous learning journey in software engineering and data engineering.
-
-Special thanks to the open-source Python community for providing the excellent libraries that made this project possible.
-
-The project also reflects practical inspiration gained from working with real-world structured datasets and aims to demonstrate industry-relevant software engineering practices.
-
----
-
-# 🏷️ Versioning
-
-This project follows **Semantic Versioning**.
+The project follows Semantic Versioning:
 
 ```text
 MAJOR.MINOR.PATCH
 ```
 
-Example:
-
-```text
-1.0.0
-│ │ │
-│ │ └── Bug Fixes
-│ └──── New Features
-└────── Breaking Changes
-```
-
----
-
-# 📦 Release History
+Current release history includes:
 
 | Version | Description |
-|----------|-------------|
-| **v1.0.0** | Initial stable release of the Data Quality Automation Toolkit |
+|---|---|
+| `v1.0.0` | Stable foundation including CSV reading, validation, reporting, exporting, CLI, logging, tests, and CI |
 
-Future releases will continue expanding validation capabilities while maintaining backward compatibility whenever possible.
-
----
-
-# 💬 Frequently Asked Questions
-
-## Why did you build this project?
-
-To strengthen my software engineering skills while solving a realistic data quality problem commonly encountered in analytics workflows.
+The repository also uses Git tags to mark releases.
 
 ---
 
-## Why Python?
+## 📌 Project Status
 
-Python provides excellent support for data processing, automation, testing, and rapid application development.
+**Current status: Active development**
 
----
-
-## Why Pandas instead of pure CSV libraries?
-
-Pandas offers powerful data manipulation capabilities while keeping the implementation concise and readable.
+The v1.0.0 foundation is complete and the project is being incrementally improved with additional validation, reporting, testing, and engineering capabilities.
 
 ---
 
-## Can this process Excel files?
+## 👨‍💻 Author
 
-Not currently.
+### Nishant Patel
 
-Excel support is planned for a future release.
-
----
-
-## Can this validate millions of records?
-
-Version 1.0.0 is designed for small to medium datasets.
-
-Future releases may include:
-
-- Chunked processing
-- Parallel execution
-- Database integration
-
----
-
-# 🔒 License
-
-This project is licensed under the **MIT License**.
-
-You are free to use, modify, and distribute this software under the terms of the license.
-
-See the **LICENSE** file for complete details.
-
----
-
-# 👨‍💻 Author
-
-## Nishant Patel
-
-Computer Science Engineer passionate about:
+Computer Science Engineer interested in:
 
 - Software Engineering
 - Data Engineering
 - Data Analytics
-- Automation
 - Python Development
-- Building scalable data solutions
-
----
-
-# 🌐 Connect With Me
-
-GitHub:
-
-```text
-https://github.com/NishantPatel-09
-```
-
-LinkedIn:
-
-```text
-https://www.linkedin.com/in/nishant-patel-np/
-```
-
----
-
-# ⭐ Repository Highlights
-
-This project demonstrates practical knowledge of:
-
-- Python
-- Pandas
-- Software Engineering
-- Object-Oriented Programming
-- Modular Architecture
-- Data Validation
-- Logging
-- Exception Handling
-- Unit Testing
-- Git
-- GitHub
-- Documentation
-- Command-Line Applications
-
----
-
-# 📚 References
-
-Official documentation and resources used during development:
-
-- Python Documentation
-- Pandas Documentation
-- Pytest Documentation
-- Git Documentation
-- GitHub Documentation
-
----
-
-# 🚀 What's Next?
-
-The next planned project in this portfolio focuses on building an end-to-end **Retail Sales ETL & Analytics Pipeline**, expanding into:
-
-- ETL Development
-- SQL
-- APIs
-- Power BI
-- Data Warehousing
 - Automation
-- Data Engineering
+- Building reliable data solutions
 
-This project serves as the foundation for that larger ecosystem.
+### Connect
+
+- GitHub: [NishantPatel-09](https://github.com/NishantPatel-09)
+- LinkedIn: [Nishant Patel](https://www.linkedin.com/in/nishant-patel-np/)
 
 ---
 
-# 🙌 Final Note
+## 📄 License
 
-Thank you for taking the time to explore this repository.
+This project is licensed under the MIT License.
 
-This project represents much more than a coding exercise—it reflects my approach to learning software engineering through practical, real-world problem solving.
+See [LICENSE](LICENSE) for the complete license text.
 
-Throughout its development, I focused not only on making the application functional, but also on applying clean architecture, modular design, testing, documentation, and maintainability principles that are expected in professional software development.
+---
 
-I believe that great software is not only about writing code that works—it is about writing code that is understandable, maintainable, and continuously improvable.
+## ⭐ Final Note
 
-Feedback, suggestions, and discussions are always welcome.
+This project was built to practice software engineering through a realistic data-processing problem rather than as a one-off script.
 
-If you found this project interesting or helpful, consider giving it a ⭐ on GitHub.
+The implementation focuses on making the application:
 
-Thank you for visiting! 😄
+- understandable,
+- testable,
+- maintainable,
+- reusable, and
+- extensible.
+
+Feedback and suggestions are welcome.
+
+If you find the project useful or interesting, consider giving the repository a ⭐.
