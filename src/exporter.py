@@ -2,32 +2,15 @@
 Dataset export utilities for the Data Quality Automation Toolkit.
 """
 
-from datetime import datetime
 from pathlib import Path
 from typing import Optional
 
 import pandas as pd
 
 from config import OUTPUT_DIR
+from exceptions import ExportError
 from logger import logger
-
-
-def generate_output_filename(
-    prefix: str,
-    extension: str = ".csv",
-) -> str:
-    """
-    Generate a timestamped output filename.
-
-    Example:
-        clean_sales_20260731_114530.csv
-    """
-
-    timestamp = datetime.now().strftime(
-        "%Y%m%d_%H%M%S"
-    )
-
-    return f"{prefix}_{timestamp}{extension}"
+from utils import generate_output_filename
 
 
 def _validate_invalid_mask(
@@ -134,33 +117,42 @@ def export_clean_dataset(
         else OUTPUT_DIR
     )
 
-    clean_folder = (
-        base_output_dir / "clean"
-    )
+    try:
+        clean_folder = (
+            base_output_dir / "clean"
+        )
 
-    clean_folder.mkdir(
-        parents=True,
-        exist_ok=True,
-    )
+        clean_folder.mkdir(
+            parents=True,
+            exist_ok=True,
+        )
 
-    output_file = (
-        clean_folder / filename
-    )
+        output_file = (
+            clean_folder / filename
+        )
 
-    clean_dataframe = dataframe.loc[
-        ~invalid_mask
-    ].copy()
+        clean_dataframe = dataframe.loc[
+            ~invalid_mask
+        ].copy()
 
-    output_delimiter = _get_output_delimiter(
-        dataframe,
-        delimiter,
-    )
+        output_delimiter = _get_output_delimiter(
+            dataframe,
+            delimiter,
+        )
 
-    clean_dataframe.to_csv(
-        output_file,
-        index=False,
-        sep=output_delimiter,
-    )
+        clean_dataframe.to_csv(
+            output_file,
+            index=False,
+            sep=output_delimiter,
+        )
+    except (OSError, ValueError, TypeError) as error:
+        logger.error(
+            "Failed to export clean dataset: %s",
+            error,
+        )
+        raise ExportError(
+            f"Failed to export clean dataset: {error}"
+        ) from error
 
     logger.info(
         "Clean dataset exported: %s",
@@ -216,38 +208,47 @@ def export_invalid_rows(
         else OUTPUT_DIR
     )
 
-    invalid_folder = (
-        base_output_dir / "invalid"
-    )
-
-    invalid_folder.mkdir(
-        parents=True,
-        exist_ok=True,
-    )
-
-    if filename is None:
-        filename = generate_output_filename(
-            "invalid_rows"
+    try:
+        invalid_folder = (
+            base_output_dir / "invalid"
         )
 
-    output_file = (
-        invalid_folder / filename
-    )
+        invalid_folder.mkdir(
+            parents=True,
+            exist_ok=True,
+        )
 
-    invalid_dataframe = dataframe.loc[
-        invalid_mask
-    ].copy()
+        if filename is None:
+            filename = generate_output_filename(
+                "invalid_rows"
+            )
 
-    output_delimiter = _get_output_delimiter(
-        dataframe,
-        delimiter,
-    )
+        output_file = (
+            invalid_folder / filename
+        )
 
-    invalid_dataframe.to_csv(
-        output_file,
-        index=False,
-        sep=output_delimiter,
-    )
+        invalid_dataframe = dataframe.loc[
+            invalid_mask
+        ].copy()
+
+        output_delimiter = _get_output_delimiter(
+            dataframe,
+            delimiter,
+        )
+
+        invalid_dataframe.to_csv(
+            output_file,
+            index=False,
+            sep=output_delimiter,
+        )
+    except (OSError, ValueError, TypeError) as error:
+        logger.error(
+            "Failed to export invalid dataset: %s",
+            error,
+        )
+        raise ExportError(
+            f"Failed to export invalid dataset: {error}"
+        ) from error
 
     logger.info(
         "Invalid rows exported: %s",

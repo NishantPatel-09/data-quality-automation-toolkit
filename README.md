@@ -4,7 +4,7 @@
 
 [![Python](https://img.shields.io/badge/Python-3.9%2B-blue)](https://www.python.org/)
 [![CI](https://img.shields.io/badge/CI-GitHub%20Actions-success)](https://github.com/NishantPatel-09/data-quality-automation-toolkit/actions)
-[![Tests](https://img.shields.io/badge/Tests-28%20passed-orange)](https://github.com/NishantPatel-09/data-quality-automation-toolkit)
+[![Tests](https://img.shields.io/badge/Tests-40%20passed-orange)](https://github.com/NishantPatel-09/data-quality-automation-toolkit)
 [![License](https://img.shields.io/badge/License-MIT-green)](LICENSE)
 
 ## 🎯 Project Overview
@@ -371,6 +371,8 @@ source .venv/bin/activate
 python -m pip install -r requirements.txt
 ```
 
+`requirements.txt` contains the project's runtime and test dependencies.
+
 ---
 
 ## ▶️ Run the Application
@@ -389,7 +391,7 @@ The CLI also accepts:
 python src/main.py --input data/sample/sales.csv --verbose
 ```
 
-> The current CLI accepts the `--verbose` flag. The application workflow currently uses the configured logger for file logging.
+> The `--verbose` flag enables detailed logging in the console while the application continues to write application logs to the configured log file.
 
 ### CLI arguments
 
@@ -471,7 +473,7 @@ logs/
 
 ## 🧪 Testing
 
-The project currently contains **28 automated tests** covering the reader, validator, reporter, exporter, and utility functionality.
+The project currently contains **40 automated tests** covering the reader, validator, reporter, exporter, and utility functionality.
 
 Run the complete test suite from the repository root:
 
@@ -482,7 +484,7 @@ python -m pytest
 Expected result:
 
 ```text
-28 passed
+40 passed
 ```
 
 ### Test modules
@@ -584,7 +586,7 @@ The project has been developed with an emphasis on:
 The current verified local test result is:
 
 ```text
-28 passed
+40 passed
 ```
 
 ---

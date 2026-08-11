@@ -87,3 +87,52 @@ def test_clean_dataset_removes_bad_records(invalid_dataframe):
     cleaned = clean_dataset(invalid_dataframe)
 
     assert len(cleaned) < len(invalid_dataframe)
+
+def test_run_validations_rejects_non_dataframe():
+    import pytest
+
+    from exceptions import ValidationError
+
+    with pytest.raises(
+        ValidationError,
+        match="requires a pandas DataFrame",
+    ):
+        run_validations([1, 2, 3])
+
+
+def test_clean_dataset_rejects_non_dataframe():
+    import pytest
+
+    from exceptions import ValidationError
+
+    with pytest.raises(
+        ValidationError,
+        match="requires a pandas DataFrame",
+    ):
+        clean_dataset([1, 2, 3])
+
+
+def test_email_validation_supports_custom_column():
+    import pandas as pd
+
+    df = pd.DataFrame({
+        "ContactEmail": ["valid@example.com", "invalid-email"],
+    })
+
+    result = check_email_format(df, column="ContactEmail")
+
+    assert result.status == "FAIL"
+    assert result.affected_rows == 1
+
+
+def test_negative_validation_supports_custom_column():
+    import pandas as pd
+
+    df = pd.DataFrame({
+        "Amount": [100, -25, 50],
+    })
+
+    result = check_negative_values(df, column="Amount")
+
+    assert result.status == "FAIL"
+    assert result.affected_rows == 1

@@ -15,7 +15,7 @@ class ValidationError(DataQualityToolkitError):
 
 
 class ExportError(DataQualityToolkitError):
-    """Raised when exporting data fails."""
+    """Raised when a validated dataset cannot be exported."""
 
 
 class InvalidSchemaError(DataQualityToolkitError):

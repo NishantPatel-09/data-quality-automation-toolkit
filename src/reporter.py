@@ -1,24 +1,23 @@
-from validator import ValidationResult
-
-from pathlib import Path
-from config import REPORT_DIR
+"""Report generation and console presentation for validation results."""
 
 import json
 from dataclasses import asdict
+from pathlib import Path
+
+from config import REPORT_DIR
+from validator import ValidationResult
 
 
 def display_console_report(results: list[ValidationResult]) -> None:
-    """
-    Display validation results in the console.
-    """
+    """Display validation results in the console."""
 
     print("\nValidation Summary")
     print("-" * 75)
     print(
-        f"{'Rule':<25}"     # Align the rule name to the left with a width of 25 characters
-        f"{'Status':<10}"   # Align the status to the left with a width of 10 characters
-        f"{'Rows':<8}"      # Align the rows to the left with a width of 8 characters
-        f"Details"           # Column header for details
+        f"{'Rule':<25}"
+        f"{'Status':<10}"
+        f"{'Rows':<8}"
+        "Details"
     )
     print("-" * 75)
 
@@ -33,67 +32,45 @@ def display_console_report(results: list[ValidationResult]) -> None:
     print("-" * 75)
 
 
-
-"""
-Generate a text report of the validation results.
-"""
-
-def generate_text_report(results):
+def generate_text_report(results: list[ValidationResult]) -> Path:
+    """Generate and save a text validation report."""
 
     REPORT_DIR.mkdir(exist_ok=True)
-
     report_path = REPORT_DIR / "validation_report.txt"
 
-    with open(report_path, "w", encoding="utf-8") as report:
-
+    with report_path.open("w", encoding="utf-8") as report:
         report.write("DATA QUALITY VALIDATION REPORT\n")
         report.write("=" * 60)
         report.write("\n\n")
 
         for result in results:
-
             report.write(f"Rule: {result.rule}\n")
             report.write(f"Status: {result.status}\n")
             report.write(f"Affected Rows: {result.affected_rows}\n")
             report.write(f"Details: {result.details}\n")
             report.write("\n")
 
+    return report_path
 
 
-"""
-Generate a JSON report of the validation results.
-"""
-
-def generate_json_report(results):
+def generate_json_report(results: list[ValidationResult]) -> Path:
+    """Generate and save a JSON validation report."""
 
     REPORT_DIR.mkdir(exist_ok=True)
-
+    report_path = REPORT_DIR / "validation_report.json"
     report = [asdict(result) for result in results]
 
-    with open(
-        REPORT_DIR / "validation_report.json",
-        "w",
-        encoding="utf-8",
-    ) as file:
+    with report_path.open("w", encoding="utf-8") as file:
+        json.dump(report, file, indent=4)
 
-        json.dump(
-            report,
-            file,
-            indent=4,
-        )
+    return report_path
 
 
-def get_validation_summary(results):
+def get_validation_summary(results: list[ValidationResult]) -> dict[str, int]:
+    """Return counts of total, passed, and failed validation rules."""
 
-    passed = sum(
-        result.status == "PASS"
-        for result in results
-    )
-
-    failed = sum(
-        result.status == "FAIL"
-        for result in results
-    )
+    passed = sum(result.status == "PASS" for result in results)
+    failed = sum(result.status == "FAIL" for result in results)
 
     return {
         "total_rules": len(results),

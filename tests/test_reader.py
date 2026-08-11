@@ -53,3 +53,31 @@ def test_invalid_extension(tmp_path):
 
     with pytest.raises(InvalidFileTypeError, match="Unsupported file type",):
         load_dataset(str(file))
+
+def test_pipe_delimiter_is_detected_and_preserved(tmp_path):
+    csv = tmp_path / "pipe.csv"
+    csv.write_text(
+        "OrderID|Customer|Email|Sales\n"
+        "1001|Alice|alice@example.com|100\n"
+        "1002|Bob|bob@example.com|250\n",
+        encoding="utf-8",
+    )
+
+    df = load_dataset(csv)
+
+    assert df.attrs["source_delimiter"] == "|"
+    assert df["Customer"].tolist() == ["Alice", "Bob"]
+
+
+def test_explicit_delimiter_is_used(tmp_path):
+    csv = tmp_path / "semicolon.csv"
+    csv.write_text(
+        "OrderID;Customer;Email;Sales\n"
+        "1001;Alice;alice@example.com;100\n",
+        encoding="utf-8",
+    )
+
+    df = load_dataset(csv, delimiter=";")
+
+    assert df.attrs["source_delimiter"] == ";"
+    assert df.loc[0, "OrderID"] == 1001

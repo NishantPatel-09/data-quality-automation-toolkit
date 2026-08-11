@@ -2,7 +2,9 @@ from dataclasses import dataclass
 from typing import List, Optional, Tuple
 
 import pandas as pd
-import re
+
+from exceptions import ValidationError
+from utils import is_valid_email
 
 
 @dataclass
@@ -15,6 +17,20 @@ class ValidationResult:
     status: str
     affected_rows: int
     details: str
+
+
+# --------------------------------------------------
+# Internal validation helpers
+# --------------------------------------------------
+
+
+def _validate_dataframe(df: pd.DataFrame) -> None:
+    """Validate that the supplied object is a pandas DataFrame."""
+
+    if not isinstance(df, pd.DataFrame):
+        raise ValidationError(
+            "Validation requires a pandas DataFrame."
+        )
 
 
 # --------------------------------------------------
@@ -42,11 +58,6 @@ def _get_duplicate_rows_mask(df: pd.DataFrame) -> pd.Series:
     return df.duplicated()
 
 
-EMAIL_PATTERN = re.compile(
-    r"^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$"
-)
-
-
 def _get_invalid_email_mask(
     df: pd.DataFrame,
     column: str = "Email",
@@ -69,12 +80,7 @@ def _get_invalid_email_mask(
             dtype=bool,
         )
 
-    return ~(
-        df[column]
-        .fillna("")
-        .astype(str)
-        .str.match(EMAIL_PATTERN)
-    )
+    return ~df[column].map(is_valid_email)
 
 
 def _get_negative_value_mask(
@@ -143,6 +149,8 @@ def check_missing_values(
     Check the dataset for missing values.
     """
 
+    _validate_dataframe(df)
+
     missing_mask = _get_missing_values_mask(df)
 
     missing_count = int(
@@ -184,6 +192,8 @@ def check_duplicate_rows(
     Check the dataset for duplicate rows.
     """
 
+    _validate_dataframe(df)
+
     duplicate_mask = _get_duplicate_rows_mask(df)
 
     affected_rows = int(
@@ -222,6 +232,8 @@ def check_email_format(
 
     If the column does not exist, the rule is skipped.
     """
+
+    _validate_dataframe(df)
 
     column = column.strip()
 
@@ -276,6 +288,8 @@ def check_negative_values(
     The column parameter is now actively used rather than
     checking every numeric column in the dataset.
     """
+
+    _validate_dataframe(df)
 
     column = column.strip()
 
@@ -335,6 +349,8 @@ def run_validations(
         2. Boolean Pandas Series identifying invalid rows.
     """
 
+    _validate_dataframe(df)
+
     results = []
 
     validation_rules = [
@@ -370,6 +386,8 @@ def clean_dataset(
     If invalid_mask is not provided, the function builds the
     mask using the same validation rules used by run_validations().
     """
+
+    _validate_dataframe(df)
 
     if invalid_mask is None:
         invalid_mask = _build_invalid_mask(df)

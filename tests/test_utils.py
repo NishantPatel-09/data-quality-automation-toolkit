@@ -32,3 +32,7 @@ def test_directory_creation(tmp_path):
     ensure_directory(folder)
 
     assert folder.exists()
+
+def test_non_string_email_is_invalid():
+    assert not is_valid_email(None)
+    assert not is_valid_email(12345)

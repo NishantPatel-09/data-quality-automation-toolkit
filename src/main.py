@@ -6,18 +6,20 @@ import argparse
 
 from exceptions import (
     DatasetReadError,
+    ExportError,
     InvalidFileTypeError,
     InvalidSchemaError,
+    ValidationError,
 )
 
 from exporter import (
     export_clean_dataset,
     export_invalid_rows,
-    generate_output_filename,
 )
 
-from logger import logger
+from logger import enable_verbose_logging, logger
 from reader import load_dataset
+from utils import generate_output_filename
 
 from reporter import (
     display_console_report,
@@ -77,6 +79,10 @@ def main():
         # --------------------------------------------------
 
         args = parse_arguments()
+
+        if args.verbose:
+            enable_verbose_logging()
+            logger.info("Verbose console logging enabled")
 
         dataframe = load_dataset(
             args.input
@@ -254,6 +260,8 @@ def main():
         InvalidSchemaError,
         InvalidFileTypeError,
         DatasetReadError,
+        ValidationError,
+        ExportError,
     ) as error:
 
         # These are expected input/application conditions,
